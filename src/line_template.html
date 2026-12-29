@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SMT 產線 3D</title>
+<meta name="claude:search" content="可以轉動、縮放的 SMT 產線 3D 動畫：SLD-880A 送板機、YRP10 印刷機、YSi-SP 錫膏檢查、兩台 YRM20 貼片機、爐前目檢、TAMURA TNV 迴焊爐、YRi-V 外觀檢查、SUD-880C 收板機。電路板沿產線流動，點任一站可以靠近並打開上蓋看內部動作，也能跟著一片板子走完全程。兩個 Q 版作業員（目檢員、物料員）在線上工作。深色 3D 場景。Interactive 3D SMT assembly line.">
+<style>
+:root{color-scheme:dark;--ink:#f1f3f4;--mut:#b3bdc4;--line:#3d454b;--pan:#14181c;--blue:#4da3ff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#1b2126;color:var(--ink);font:16px/1.55 "Inter","Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+header{background:#101316;padding:12px max(16px,2vw);display:flex;gap:8px 24px;align-items:center}
+h1{font-size:24px;line-height:1.1;margin:0;flex:1}
+.by{margin:0;text-align:right;line-height:1.2;white-space:nowrap;color:var(--mut);font-size:15px}.by b{color:var(--ink);font-size:20px}.by span{color:var(--blue)}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible,canvas:focus-visible{outline:3px solid var(--blue);outline-offset:-3px}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#tags button{position:absolute;left:0;top:0;pointer-events:auto;border:0;border-radius:4px;background:rgba(16,19,22,.86);padding:5px 10px;font-size:15px;line-height:1.3;white-space:nowrap;min-height:32px}
+#tags button:hover{background:#2a5f9c}
+#tools{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100% - 24px)}
+#tools button,#x{min-height:44px;padding:0 15px;border:1px solid #56616a;border-radius:4px;background:rgba(16,19,22,.88)}
+#tools button:hover,#x:hover{border-color:#aab4bc}
+#tools button[aria-pressed=true]{background:#f1f3f4;color:#101316;border-color:#f1f3f4}
+#info{position:absolute;right:12px;top:12px;width:330px;max-height:calc(100% - 24px);overflow:auto;background:rgba(16,19,22,.92);border-radius:6px;padding:16px 18px}
+#info h2{font-size:24px;line-height:1.2;margin:0 56px 4px 0}#info p{margin:0 0 10px}#now{color:var(--blue);font-weight:700}
+#info h3{font-size:15px;margin:12px 0 4px;color:var(--mut)}#info ul{margin:0;padding-left:1.2em}#info li{margin:3px 0}
+#info dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin:0;font-size:15px}#info dt{color:var(--mut)}#info dd{margin:0}#info small{display:block;color:var(--mut);font-size:13px;margin-top:10px}#info a{color:var(--blue)}
+#x{position:absolute;right:10px;top:10px;padding:0;width:44px}
+#pf{display:block;width:100%;height:150px}
+#hint{position:absolute;left:12px;bottom:10px;margin:0;color:var(--ink);background:rgba(16,19,22,.8);border-radius:4px;padding:5px 10px;font-size:14px;pointer-events:none}
+nav{display:flex;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#56616a #101316;background:#101316;border-top:1px solid var(--line);flex:none}
+nav button{flex:1 0 auto;min-height:58px;padding:8px 8px 12px;border:0;border-right:1px solid var(--line);background:none;position:relative;white-space:nowrap;text-align:left;line-height:1.25;font-size:15px}
+nav button small{display:block;color:var(--mut);font-size:13px}nav button:hover{background:#20272d}
+nav button[aria-current=true]{background:#f1f3f4;color:#101316}nav button[aria-current=true] small{color:#4a545c}
+nav i{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--blue);transform-origin:0 0;transform:scaleX(0)}
+@media(max-width:760px){h1{font-size:20px}.by b{font-size:16px}.by{font-size:13px}#tools{gap:6px}#tools button{padding:0 11px;font-size:15px}#info{left:0;right:0;top:auto;bottom:0;width:auto;max-height:42%;border-radius:0}#hint{display:none}}
+</style></head><body>
+<header><h1>SMT 產線 3D</h1><p class="by"><b><span>VIC</span> 製作</b><br><time datetime="2026-12-28">2026/12/28</time></p></header>
+<div id="stage"><canvas id="c" tabindex="0" role="img" aria-label="SMT 產線立體動畫，可拖曳轉動、滾輪縮放、方向鍵轉動"></canvas><div id="tags"></div>
+<div id="tools"><button id="play">暫停</button><button id="spd">速度 1×</button><button id="all" aria-pressed="true">全線</button><button id="fol" aria-pressed="false">跟著板子走</button><button id="man" aria-pressed="false">看作業員</button><button id="hood">打開上蓋</button></div>
+<section id="info" hidden aria-live="off"><button id="x" aria-label="關閉說明">✕</button><h2 id="nm"></h2><p id="now"></p><p id="wt"></p><svg id="pf" role="img" aria-label="迴焊溫度曲線" hidden></svg><h3>現場要看什麼</h3><ul id="ck"></ul><div id="sb" hidden><h3 id="sh"></h3><dl id="sp"></dl></div><p id="lk" hidden style="margin:10px 0 0"></p><small id="nt"></small></section>
+<p id="hint">拖曳轉動，滾輪縮放，右鍵拖曳平移，點機台靠近看</p></div>
+<nav id="nav" aria-label="各站"></nav>
+<script>
+__E3__
+{
+const $=i=>document.getElementById(i),cv=$('c'),clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const I={
+load:['SLD-880A 送板機','升降料架，推桿一次推出一片','料架在機身內每次升一格，讓下一片光板對準軌道，推桿再把板子推進產線。旁邊上下兩層輸送台放待用和用完的料架。',['料架方向和板子正反面','軌道寬度：板子能順暢滑動，又不左右晃','推桿行程和力道，不可頂彎板子']],
+print:['YRP10 印刷機','鋼網＋刮刀，把錫膏印到焊墊','板子升起貼住鋼網，刮刀推著錫膏滾過開孔，脫模後錫膏留在焊墊上。YRP10 只用一支會擺動的刮刀（3S 頭），角度和速度可由程式設定。',['錫膏有沒有充分回溫、攪拌','刮刀角度、壓力、速度和脫模速度','鋼網底部擦拭，開孔是否塞住','板子下方頂針位置是否正確']],
+c1:['接駁台','機台之間的緩衝','SBC-100A 輸送機，把板子送到下一站，也讓前後機台不必完全同步。',['軌道高度和前後機台對齊','感測器有沒有被錫膏或灰塵遮住']],
+spi:['YSi-SP 錫膏檢查','量每個焊墊的錫膏','中央相機配合斜向投影，量錫膏的體積、高度、面積和偏移。結果可以回傳印刷機，修正印刷位置或啟動鋼網清潔。',['少錫、多錫、連錫、偏移','同一位置連續不良，先查鋼網開孔','整片往同方向偏，先查印刷對位']],
+m1:['YRM20 第一台','貼片機，貼小型電阻電容','貼裝頭到送料器吸料，經過辨識相機確認位置和角度，再貼到錫膏上。',['吸嘴髒污、缺角、堵塞','送料器有沒有裝到位，料帶進給是否正常','負壓值，吸不住就會掉料','拋料率突然升高的站位']],
+c2:['接駁台','兩台貼片機之間','SBC-100A 輸送機。第一台貼完，送到第二台。',['板子不可碰撞，零件此時只靠錫膏黏住']],
+m2:['YRM20 第二台','貼片機，貼 IC','動作和第一台相同，這裡示範貼較大的 IC。',['IC 方向，第一腳記號','腳位有沒有彎、偏移','貼裝高度和壓力']],
+insp:['SWT-100A 爐前目檢','進爐前最後一次修正機會','目檢員在工作機的燈架下看零件有沒有缺件、偏移、立起、反向。',['缺件、側立、極性反','不要用手碰到錫膏','待太久錫膏會變乾']],
+oven:['TNV 迴焊爐','八個加熱區＋兩個冷卻區','板子以固定速度通過各溫區：預熱、均溫、熔錫、冷卻。錫膏熔化再凝固，零件就焊牢了。外形參考 TAMURA 的 TNV Ver.Ⅲ，有氮氣和空氣兩種。',['爐溫曲線：升溫斜率、217℃ 以上時間、最高溫','鏈條速度和軌道寬度','排風是否正常','換產品要換爐溫程式並重新測溫']],
+cool:['冷卻接駁','風扇降溫','SBC-100A 輸送機加裝風扇。剛出爐的板子還很燙，先降溫再檢查。',['小心燙手','焊點完全凝固前不要震動板子']],
+aoi:['YRi-V 外觀檢查','相機檢查焊點和零件','8 方向（或 4 方向）投影量 3D 形狀，再加上 4 個斜角的相機影像，檢查焊點、缺件、偏移和極性。',['空焊、短路、立碑、偏移、極性反','誤判太多要調整程式，不可直接略過','不良位置回頭對照貼片機站位']],
+unload:['SUD-880C 收板機','完成的板子收進料架','板子從輸送段推進機身內的料架，料架換一格等下一片，裝滿就換料架。',['料架是否對準，板子有沒有卡住','滿架要及時更換，否則整條線會停']],
+w1:['目檢員','','站在爐前，板子一停就在燈架下檢查，沒問題就舉 OK 牌放行。',['戴好防靜電手環和帽子','看缺件、偏移、側立、極性','發現不良先攔下，不讓板子進爐']],
+w2:['物料員','','從料車拿料盤，送到兩台 YRM20 補料，再回料車準備下一盤。',['換料前核對料號、規格和站位','送料器要裝到位，料帶蓋帶拉好','換料要留紀錄，方便追查']]};
+/* 出自型錄 SEBRF23200-03、SEBMN18100-04、SEBMY21500-07；迴焊爐出自 tamuracorp.com 的 TNV Ver.Ⅲ 頁面；送收板機、輸送機、工作機出自 sunsda.com.tw 的產品頁 */
+const CV=[['機型','SBC-100A 輸送機'],['外形','1,000 × 460 × 960 mm（M 型標準）'],['可選長度','40 到 255 公分'],['基板','80 × 50 到 330 × 250 mm（M 型）'],['重量','35 kg（M 型）']];
+const SPEC={load:[['外形','1,335 × 700 mm（M 型，長 × 寬）'],['基板','80 × 50 到 330 × 250 mm（M 型）'],['板厚','0.4 到 3.0 mm'],['料架間距','4 種可選'],['重量','155 kg（M 型）']],
+unload:[['外形','1,987 × 700 mm（M 型，長 × 寬）'],['基板','80 × 50 到 330 × 250 mm（M 型）'],['板厚','0.4 到 3.0 mm'],['料架間距','4 種可選'],['重量','185 kg（M 型）']],
+insp:[['外形','1,000 × 493 × 960 mm（M 型）'],['基板','80 × 50 到 330 × 250 mm（M 型）'],['可加裝','工作桌、看板、風扇、燈架'],['重量','55 kg（M 型）']],c1:CV,c2:CV,cool:CV,
+print:[['外形','1,640 × 1,840 × 1,525 mm（單軌）'],['印刷精度','±16 µm（6σ，Cpk 2.0 以上，最佳條件）'],['基本週期','6 秒，不含印刷時間'],['基板','50 × 50 到 510 × 510 mm（單軌）'],['重量','約 1,710 kg']],
+oven:[['廠牌','TAMURA（田村）'],['機型','TNV Ver.Ⅲ 系列'],['加熱','熱風對流控制'],['標準配備','高效率助焊劑回收'],['軌道','單軌、DUAL 雙軌、TWIN 雙軌分開控溫']],
+spi:[['外形','904 × 1,080 × 1,478 mm'],['高度解析度','1 µm'],['基板','50 × 50 到 510 × 460 mm'],['氣源','不需要'],['重量','約 550 kg']],
+aoi:[['外形','1,252 × 1,497 × 1,614 mm'],['3D 檢查速度','最快 56.8 cm²/秒（12 µm，最佳條件）'],['3D 測高','最高 25 mm'],['基板','50 × 50 到 610 × 610 mm（單軌）'],['重量','1,430 或 1,480 kg，依相機']]};
+let L=null;try{L=Line3(cv)}catch(e){console.error(e)}
+if(!L){$('stage').innerHTML='<p style="padding:24px">這個瀏覽器無法顯示 3D（需要 WebGL2）。請更新瀏覽器或開啟硬體加速。</p>'}else{
+const PI=Math.PI,{ST,by,A,D,TK,temp,cam,OV}=L,ids=ST.map(s=>s.id),SP=[.5,1,2,4];
+let t=L.segs.T+23.4,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,sp=1,mode='all',sel=null,who=null,fn=null,open=false,snap=true;
+$('nav').innerHTML=ids.map(i=>`<button id="n-${i}" data-i="${i}">${I[i][0]}<small></small><i></i></button>`).join('');
+$('tags').innerHTML=ids.filter(i=>!['c1','c2','cool'].includes(i)).map(i=>`<button data-i="${i}" tabindex="-1">${I[i][0]}</button>`).join('');
+const tags=[...$('tags').children],top=i=>i==='oven'?7:i==='insp'?9.8:/load/.test(i)?9.6:i==='aoi'?9.2:8.4;
+function reset(){Object.assign(cam,{az:0,el:0,z:1,px:0,pz:0})}
+function info(i){$('info').hidden=!i;if(!i)return;const[n,,w,c]=I[i];$('nm').textContent=n;$('wt').textContent=w;$('ck').innerHTML=c.map(x=>`<li>${x}</li>`).join('');$('pf').toggleAttribute('hidden',i!=='oven');$('sb').hidden=!SPEC[i];$('sh').textContent=i==='oven'?'TAMURA 官網資料':/load|insp|^c/.test(i)?'昇士達官網規格（外形：長 × 寬 × 高）':'型錄規格（外形：長 × 寬 × 高）';$('sp').innerHTML=(SPEC[i]||[]).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+ $('nt').textContent=i==='oven'?'溫度和時間是示意（無鉛 SAC305 常見範圍），實際以錫膏規格書和測溫板為準。爐長和溫區數量也是示意。':'動作與節拍是示意，實際依現場機台設定。';
+ const y=/^m\d/.test(i)&&location.protocol==='file:';$('lk').hidden=!y;if(y)$('lk').innerHTML='<a href="YRM20錯誤查詢.html">查 YRM20 錯誤代碼</a>';$('info').scrollTop=0;chart()}
+function cur(i){for(const b of $('nav').children){const on=b.dataset.i===i;if((b.getAttribute('aria-current')==='true')!==on){b.setAttribute('aria-current',on);if(on)$('nav').scrollTo({left:b.offsetLeft-$('nav').clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}}}
+function go(m,i=null){mode=m;sel=i;fn=null;reset();lid(m==='st'||m==='fol');$('all').setAttribute('aria-pressed',m==='all');$('fol').setAttribute('aria-pressed',m==='fol');info(m==='st'?i:null);cur(i);who=null;$('man').setAttribute('aria-pressed',false);$('man').textContent='看作業員'}
+const man=w=>{go('man');who=w;info(w);$('man').setAttribute('aria-pressed',true);$('man').textContent=w==='w1'?'換看物料員':'回全線'};$('man').onclick=()=>who==='w1'?man('w2'):who?go('all'):man('w1');
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)go('st',b.dataset.i)};$('tags').onclick=$('nav').onclick;
+$('all').onclick=()=>go('all');$('fol').onclick=()=>go(mode==='fol'?'all':'fol');$('x').onclick=()=>go('all');
+const pl=()=>$('play').textContent=run?'暫停':'播放';pl();$('play').onclick=()=>{run=!run;pl()};
+$('spd').onclick=()=>{sp=SP[(SP.indexOf(sp)+1)%4];$('spd').textContent=`速度 ${sp}×`};
+const lid=v=>{open=v;$('hood').textContent=v?'關上蓋':'打開上蓋'};$('hood').onclick=()=>lid(!open);
+/* 滑鼠、觸控、鍵盤 */
+const P=new Map();let mv=0,pd=0,pc=null;const zoom=f=>cam.z=clamp(cam.z*f,.22,1.7);
+const pan=(dx,dy)=>{const k=cam.now.d*.62/cv.clientHeight,a=cam.now.az,c=Math.cos(a),s=Math.sin(a);cam.px=clamp(cam.px-(dx*c+dy*s*1.4)*k,-75,75);cam.pz=clamp(cam.pz-(-dx*s+dy*c*1.4)*k,-20,20)};
+cv.oncontextmenu=e=>e.preventDefault();
+cv.onpointerdown=e=>{P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1)mv=0;pc=null;pd=0;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
+cv.onpointermove=e=>{const q=P.get(e.pointerId);if(!q)return;const dx=e.clientX-q[0],dy=e.clientY-q[1];mv+=Math.abs(dx)+Math.abs(dy);P.set(e.pointerId,[e.clientX,e.clientY]);
+ if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pd){zoom(pd/d);pan(m[0]-pc[0],m[1]-pc[1])}pd=d;pc=m}else if(e.buttons&2||e.shiftKey)pan(dx,dy);else{cam.az-=dx*.007;cam.el=clamp(cam.el+dy*.005,-1.2,1.2)}};
+const up=e=>{if(P.delete(e.pointerId)&&!P.size&&mv<6&&e.type==='pointerup'&&e.button===0)pick(e);pd=0;pc=null;cv.style.cursor='grab'};cv.onpointerup=cv.onpointercancel=up;
+cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-120,120)*.0012))},{passive:false});
+cv.ondblclick=reset;cv.onkeydown=e=>{const k={ArrowLeft:[.1,0],ArrowRight:[-.1,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];if(k){e.preventDefault();cam.az+=k[0];cam.el=clamp(cam.el+k[1],-1.2,1.2)}else if(e.key==='+'||e.key==='=')zoom(.88);else if(e.key==='-')zoom(1.14);else if(e.key===' '){e.preventDefault();$('play').click()}};
+function pick(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=1e9;for(const s of ST){const q=[];for(const a of[-1,1])for(const h of[-6,5.5])for(const z of[-6,4.5]){const p=L.proj([s.x+a*s.w/2,h,z]);if(p)q.push(p)}if(q.length<8)continue;const X=q.map(p=>p[0]),Y=q.map(p=>p[1]),a=Math.min(...X),b=Math.max(...X);if(x<a||x>b||y<Math.min(...Y)||y>Math.max(...Y))continue;const d=Math.abs(x-(a+b)/2)/(b-a);if(d<bd){bd=d;best=s.id}}if(best)go('st',best)}
+/* 鏡頭：目標與距離依畫面比例調整 */
+function view(live){const w=cv.clientWidth,h=cv.clientHeight,as=w/h,wide=as>1;
+ if(mode==='fol'){let q=live.find(b=>b[0]===fn);if(!q){const c=live.filter(b=>b[2]<20);q=c[0]&&fn===null?c[c.length-1]:live.reduce((a,b)=>b[2]<a[2]?b:a,live[0]);if(q)fn=q[0]}
+  if(q){const x=q[1].x,s=ST.find(s=>Math.abs(x-s.x)<=s.w/2+.3);if(s&&s.id!==sel){sel=s.id;cur(sel);if(w>760)info(sel)}return{t:[x+(wide&&w>760?1.6:0),1.2,-.2],az:-.42,el:.4,d:wide?15:19,fast:1}}}
+ if(mode==='man'){const[x,z]=L.men[who].p,d=Math.max(30,8/(.309*as)+6),az=who==='w1'?-.75:-.5,off=wide&&w>760?Math.min(.17,170/w)*d*.62*as:0;return{t:[x+off*Math.cos(az),w>760?0:-4.5,z-off*Math.sin(az)-1],az,el:.24,d,man:1,fast:1}}
+ if(mode==='st'){const s=by[sel],ov=sel==='oven',ins=sel==='insp',shut=ov&&!open,W=shut?46:ov?30:Math.max(s.w,10),d=Math.max(shut?58:ov?40:25,W*.62/(.309*as)+6)*(w>760?1:1.05),off=wide&&w>760?Math.min(.17,170/w)*d*.62*as:0,az=ov?-.5:ins?-.5:-.42;return{t:[s.x+off*Math.cos(az),w>760?(ins?1.6:.3):-3.4,-off*Math.sin(az)-.5],az,el:shut?.36:ov?.55:ins?.58:.3,d}}
+ const az=wide?-.62:-1.12;return{t:wide?[-19,-5,0]:[-26,-6,0],az,el:wide?.36:.42,d:wide?clamp(232/as,114,180):135}}
+/* 迴焊曲線 */
+let dot=null;function chart(){const s=$('pf');if(s.hasAttribute('hidden'))return;const w=s.clientWidth||290,h=150,X=f=>34+f*(w-42),Y=v=>h-22-(v/260)*(h-34);s.setAttribute('viewBox',`0 0 ${w} ${h}`);let d='';for(let i=0;i<=100;i++)d+=(i?'L':'M')+X(i/100).toFixed(1)+' '+Y(temp(i/100)).toFixed(1);
+ s.innerHTML=`<g font-size="13" fill="#b3bdc4">${[25,150,217].map(v=>`<line x1="34" x2="${w-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="#3d454b"/><text x="28" y="${Y(v)+4}" text-anchor="end">${v}</text>`).join('')}<text x="${X(.62)-4}" y="${Y(217)-6}" text-anchor="end">熔點</text>${[['預熱',.1],['均溫',.36],['迴焊',.72],['冷卻',.93]].map(([a,f])=>`<text x="${X(f)}" y="${h-5}" text-anchor="middle">${a}</text>`).join('')}</g><path d="${d}" fill="none" stroke="#ff7a45" stroke-width="2.5"/><g id="dots">${'<circle r="4.5" fill="#fff"/>'.repeat(9)}</g>`;dot=[...$('dots').children].map(c=>[c,X,Y])}
+const ro=new ResizeObserver(chart);ro.observe($('pf'));
+function state(i,live){if(i==='oven'){const n=live.filter(b=>Math.abs(b[1].x-by.oven.x)<OV/2).length;return[`爐內 ${n} 片`,n?1:0]}
+ if(i==='c1'||i==='c2'){const n=live.some(b=>Math.abs(b[1].x-by[i].x)<by[i].w/2+1);return[n?'過板':'空',n?1:0]}
+ if(i==='unload'){return[`已收 ${Math.max(0,L.count(t))} 片`,0]}const q=L.phase(i,t),k=clamp(q.s/D[i]);return[k<1?{load:'送板',print:'印刷中',spi:'掃描中',m1:'貼裝中',m2:'貼裝中',insp:'目檢',cool:'冷卻',aoi:'檢查中'}[i]:'等板',k<1?k:0]}
+let last=performance.now(),ui=0;
+function frame(n){requestAnimationFrame(frame);const dt=Math.min(100,n-last);last=n;if(run)t+=dt/1000*sp;
+ const live=L.draw(t,i=>open&&(mode==='all'||mode==='man'||sel===i),view,dt,snap);snap=false;
+ /* 標籤：重疊就往上疊 */
+ const sh=mode==='all',put=[],W=cv.clientWidth;if(sh){for(const e of tags){const i=e.dataset.i,p=L.proj([by[i].x,top(i),0]);if(!p||p[0]<-20||p[0]>W+20||p[1]<0){e.style.visibility='hidden';continue}const w=e.w||(e.w=e.offsetWidth),x=clamp(p[0]-w/2,4,W-w-4);let y=p[1]-34;for(let g=0;g<9;g++){const h=put.find(q=>x<q[0]+q[2]+4&&x+w+4>q[0]&&Math.abs(y-q[1])<36);if(!h)break;y=h[1]-36}put.push([x,y,w]);e.style.visibility='';e.style.transform=`translate(${x}px,${y}px)`}}$('tags').hidden=!sh;
+ if(n-ui>120){ui=n;for(const b of $('nav').children){const[s,k]=state(b.dataset.i,live),m=b.children[0];if(m.textContent!==s)m.textContent=s;b.children[1].style.transform=`scaleX(${k})`}
+  if(who&&$('now').textContent!==L.men[who].say)$('now').textContent=L.men[who].say;
+  if(sel){const s=state(sel,live)[0];if($('now').textContent!==s)$('now').textContent=s;if(sel==='oven'&&dot){const f=live.map(b=>(b[1].x-by.oven.x)/OV+.5).filter(f=>f>=0&&f<=1);dot.forEach(([c,X,Y],k)=>{c.style.display=k<f.length?'':'none';if(k<f.length){c.setAttribute('cx',X(f[k]));c.setAttribute('cy',Y(temp(f[k])))}})}}}}
+if(new URLSearchParams(location.search).has('test'))window.T3={L,go,man,set:v=>{t=v;snap=true},get t(){return t}};
+requestAnimationFrame(frame)}
+}
+</script></body></html>
