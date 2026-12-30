@@ -78,7 +78,7 @@ function family(s,o){const{bw,zb,top,lip,seam,name,inner,glass}=o,zf=5.2,h=bw/2,
   ...knob(h-cw/2+.1,-.35,zf+.02,.34),...stick(h-cw/2+.1,-.98,zf+.02),...stick(h-cw/2+.1,-1.75,zf+.02),...stick(-h+cw+.75,.5,zf-.05,.66),...[0,1].map(k=>B(.12,.24,.04,'#30353a',[h-cw/2-.55+k*.28,-.1,zf+.02],.4))]});
  const pan=add(grp([bake(grp([B(2.5,2.55,.3,'#2a2c31',[0,0,0],.4,0,{b:.08}),...['#f4f6f7','#4da3ff','#f2c230','#e0343c','#2fae57'].map((q,k)=>B(.18,.17,.06,q,[-.95+k*.27,-.98,.15],.4)),...estop(.88,-.95,.14)])),S.n],{p:[c.h-c.cw/2+.35,4.35,c.zf+.35]}),c.n);S.n.p=[0,.3,.16];add(B(.4,.4,.5,DK,[c.h-c.cw/2,4.35,c.zf+.1]),c.n);
  const f=face(c.n,S.T,c.lp);M.print={hood:c.open,step(q,busy){const lift=busy?sm(q.s)*(1-sm((q.s-4.6)/1.1)):0,k=sm((q.s-1.3)/2.9),d=mod(q.n,2)?1:-1,z=busy||q.s<8?mix(-1.75,1.75,k)*d:1.75*d;
-  tab.p=[0,.72+lift*.62,ZC];sq.p=[0,0,ZC+z];const on=busy?sm((q.s-1)/.3)*(1-sm((q.s-4.3)/.3)):0,sw=sq.k[1];sw.p[1]=mix(2.95,2.44,on);sw.r=[-d*.5,0,0];roll.p=[0-1.6,1.71,ZC+z+d*.62];
+  tab.p=[0,.72+lift*.62,ZC];sq.p=[0,0,ZC+z];const on=busy?sm((q.s-1)/.3)*(1-sm((q.s-4.3)/.3)):0,sw=sq.k[1];sw.p[1]=mix(2.95,2.44,on);sw.r=[d*.5,0,0];roll.p=[0-1.6,1.71,ZC+z-d*.135];
   f.lamp(busy);const t=!busy?'等板':q.s<1.2?'頂板對位':q.s<4.4?'刮刀印刷':q.s<5.8?'脫模':'出板';f.scr(t,x=>{title(x,'YRP10');x.textAlign='center';x.font=`800 62px ${FT}`;x.fillText(t,192,180)});return lift*.62}}}
 
 /* 檢查畫面 */
