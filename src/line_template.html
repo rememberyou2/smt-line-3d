@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SMT 產線 3D</title>
-<meta name="claude:search" content="可以轉動、縮放的 SMT 產線 3D 動畫：SLD-880A 送板機、YRP10 印刷機、YSi-SP 錫膏檢查、兩台 YRM20 貼片機、爐前目檢、TAMURA TNV 迴焊爐、YRi-V 外觀檢查、SUD-880C 收板機。電路板沿產線流動，點任一站可以靠近並打開上蓋看內部動作，也能跟著一片板子走完全程。點黃色標籤可跟看 Kachaka Pro AMR 搬運料盤。兩個 Q 版作業員（目檢員、物料員）在線上工作。點編號顯示機台名稱，再點一次近看，跟板模式能拖曳進度。深色 3D 場景。Interactive 3D SMT assembly line.">
+<meta name="claude:search" content="可以轉動、縮放的 SMT 產線 3D 動畫：SLD-880A 送板機、YRP10 印刷機、YSi-SP 錫膏檢查、兩台 YRM20 貼片機、爐前目檢、TAMURA TNV 迴焊爐、YRi-V 外觀檢查、SUD-880C 收板機。電路板沿產線流動，點任一站可以靠近並打開上蓋看內部動作，也能跟著一片板子走完全程。點黃色標籤可跟看 Kachaka Pro AMR 搬運料盤。兩個 Q 版作業員（目檢員、物料員）在線上工作。機身附站號、名稱與型號銘牌。點編號顯示機台名稱，再點一次近看，跟板模式能拖曳進度。深色 3D 場景。Interactive 3D SMT assembly line.">
 <style>
 :root{color-scheme:dark;--ink:#f1f3f4;--mut:#b3bdc4;--line:#3d454b;--pan:#14181c;--blue:#4da3ff}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -151,7 +151,7 @@ function go(m,i=null){hideTip();
  $('amr').hidden=!tracking&&m!=='all';
  $('amr').setAttribute('aria-pressed',tracking);
  $('amr').textContent=tracking?'回全線':'跟看 AMR';
- $('amrStatus').hidden=!tracking;$('hint').hidden=tracking;
+ $('amrStatus').hidden=!tracking;$('hint').hidden=m!=='all';
  $('hood').disabled=tracking;mode=m;$('timeline').hidden=m!=='fol';$('label').hidden=m!=='all';sel=i;fn=null;reset();lid(m==='st'||m==='fol');$('all').setAttribute('aria-pressed',m==='all');$('fol').setAttribute('aria-pressed',m==='fol');info(m==='st'?i:null);cur(i);who=null;$('man').setAttribute('aria-pressed',false);$('man').textContent='看作業員'}
 const man=w=>{go('man');who=w;info(w);$('man').setAttribute('aria-pressed',true);$('man').textContent=w==='w1'?'換看物料員':'回全線'};$('man').onclick=()=>who==='w1'?man('w2'):who?go('all'):man('w1');
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)go('st',b.dataset.i)};
@@ -247,7 +247,7 @@ function view(live){const w=cv.clientWidth,h=cv.clientHeight,as=w/h,wide=as>1;
  return{t:[a.x,-3.2,a.lane],az:.63,el:.32,d,fast:true}
  }
  if(mode==='man'){const[x,z]=L.men[who].p,d=Math.max(30,8/(.309*as)+6),az=who==='w1'?-.75:-.5,off=wide&&w>760?Math.min(.17,170/w)*d*.62*as:0;return{t:[x+off*Math.cos(az),w>760?0:-4.5,z-off*Math.sin(az)-1],az,el:.24,d,man:1,fast:1}}
- if(mode==='st'){const s=by[sel],ov=sel==='oven',ins=sel==='insp',shut=ov&&!open,W=shut?46:ov?30:Math.max(s.w,10),d=Math.max(shut?58:ov?40:25,W*.62/(.309*as)+6)*(w>760?1:1.05),off=wide&&w>760?Math.min(.17,170/w)*d*.62*as:0,az=ov?-.5:ins?-.5:-.42;return{t:[s.x+off*Math.cos(az),w>760?(ins?1.6:.3):-3.4,-off*Math.sin(az)-.5],az,el:shut?.36:ov?.55:ins?.58:.3,d}}
+ if(mode==='st'){const s=by[sel],ov=sel==='oven',ins=sel==='insp',mount=sel==='m1'||sel==='m2',shut=ov&&!open,W=shut?46:ov?30:Math.max(s.w,10),d=Math.max(shut?58:ov?40:mount?34:27,W*.62/(.309*as)+6)*(w>760?1:1.05),off=wide&&w>760?Math.min(.17,170/w)*d*.62*as:0,az=ov?-.5:ins?-.5:-.42;return{t:[s.x+off*Math.cos(az),w>760?(ins?1.6:.3):-3.4,-off*Math.sin(az)+(mount?2.3:-.5)],mount,az,el:shut?.36:ov?.55:ins?.58:.3,d}}
  return overview(w,h)}
 /* 迴焊曲線 */
 let dot=null;function chart(){const s=$('pf');if(s.hasAttribute('hidden'))return;const w=s.clientWidth||290,h=150,X=f=>34+f*(w-42),Y=v=>h-22-(v/260)*(h-34);s.setAttribute('viewBox',`0 0 ${w} ${h}`);let d='';for(let i=0;i<=100;i++)d+=(i?'L':'M')+X(i/100).toFixed(1)+' '+Y(temp(i/100)).toFixed(1);

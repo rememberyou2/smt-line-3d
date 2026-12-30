@@ -13,6 +13,26 @@ const ST=[['load',11.8],['print',14.5],['c1',4],['spi',8],['m1',12.4],['c2',4],[
 {const G=.45,L=ST.reduce((a,s)=>a+s.w+G,-G);let x=-L/2;for(const s of ST){s.x=x+s.w/2;x+=s.w+G}ST.len=L}
 const by=Object.fromEntries(ST.map(s=>[s.id,s]));
 
+/* 機身銘牌，編號沿用產線順序。 */
+const plateText={
+ load:['送板機','SLD-880A'],print:['錫膏印刷機','YRP10'],c1:['接駁台 A','SBC-100A'],
+ spi:['錫膏檢查機','YSi-SP  /  SPI'],m1:['貼片機 1','YRM20'],c2:['接駁台 B','SBC-100A'],
+ m2:['貼片機 2','YRM20'],insp:['爐前目檢','SWT-100A'],oven:['迴焊爐','TAMURA  TNV Ver. III'],
+ cool:['冷卻接駁','SBC-100A'],aoi:['外觀檢查機','YRi-V  /  AOI'],unload:['收板機','SUD-880C']
+};
+function nameplate(id,x,y,z,w,h,parent=root){
+ const [label,model]=plateText[id],number=String(ST.indexOf(by[id])+1).padStart(2,'0');
+ const W=800,H=Math.round(W*h/w),T=canvas(W,H),ctx=T.cv.getContext('2d');
+ ctx.fillStyle='#102533';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#61e4cb';ctx.fillRect(0,0,167,H);
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillStyle='#0c2531';ctx.font='800 108px Arial';ctx.fillText(number,83,H*.52,142);
+ ctx.fillStyle='#ffffff';ctx.font='800 '+Math.round(H*.49)+'px '+FT;ctx.fillText(label,482,H*.334,579);
+ ctx.fillStyle='#9ae8dd';ctx.font='700 '+Math.round(H*.264)+'px Arial';ctx.fillText(model,482,H*.799,578);
+ add(grp([B(w+.09,h+.09,.075,'#a5b8bf',[0,0,.04],.36,.48,{b:.035}),
+ node(mesh(plane(w,h)),{p:[0,0,.084],tex:T})],{p:[x,y,z]}),parent);
+}
+
 /* ---- 板子行程：每片板走同一條時間曲線，只差一個節拍 TK，所以任何時間點都能直接算出來 ---- */
 const TK=10,OV=33,VO=.66,stops=[['load',3.7,4.2],['print',0,7],['spi',0,6],['m1',.5,8],['m2',.5,8],['insp',0,4],['cool',0,3],['aoi',0,6],['unload',-.8,.8]];
 const segs=[],A={};{let t=0,x=0;const go=(x1,d,o={})=>{segs.push({t0:t,t1:t+d,x0:x,x1,...o});t+=d;x=x1};
@@ -133,7 +153,7 @@ function rack(s,name,dir,mx){const c=-dir,h=s.w/2,n=add(grp([],{p:[s.x,0,0]})),z
  add(node(mesh(box(4.9,5.6,.05,.01),'#b9bfc3',.5,.4),{p:[mx+c*4.8,-1.15,2.48],a:.42,ns:1}),n);
  for(const[y,f]of[[2.2,dir>0],[-4.45,dir<0]]){const m=add(mk(f),n);m.p=[cx+c*.3,y+.24+MH/2+.07,ZC]}
  const door=add(grp([bake(grp([B(4.3,8.25,.2,GY,[-2.15,0,0],.4,0,{b:.05}),B(.12,.8,.12,'#59636b',[-3.95,.2,.14],.35,.6)]))],{p:[mx+2.15,-1.03,zf-.1]}),n);
- const t1=add(brand('SUNSDA',1.35,.32,GY),n);t1.p=[mx-1.35,4.25,zf+.012];const t2=add(brand(name,1.9,.36,GY),n);t2.p=[mx+1.1,3.4,zf+.012];
+ const t1=add(brand('SUNSDA',1.35,.32,GY),door);t1.p=[-2.15,3.55,.11];nameplate(s.id,mx,3.86,zf,4.04,1.2,n);
  const mag=add(grp([mk(0),B(3.4,.25,2.6,'#6b757d',[0,-MH/2-.2,-.1],.4,.6)]),n),bs=Array.from({length:NS},(_,j)=>add(mkBoard(),mag));bs.forEach((b,j)=>{b.p=[0,(j-(NS-1)/2)*PT,0];b.look(dir<0,dir<0?4:0,dir<0?4:0,dir<0)});
  if(dir>0)add(B(1.8,.3,.4,DK,[mx-4.7,Y0,ZC],.4,.4),n);
  const rod=dir>0?add(bake(grp([node(mesh(cyl(.07,.07,5,12),MT,.2,.95),{r:[0,0,-PI/2],p:[-5,0,0]}),B(.12,.2,.7,'#e2571c',[0,0,0],.5)])),n):null;
@@ -163,7 +183,9 @@ for(const id of['c1','c2','insp','cool']){const s=by[id],h=s.w/2,n=add(grp([],{p
   for(const z of[-.75,.05])add(node(mesh(box(s.w-1.2,.1,.3,.04),'#ffffff',.3),{p:[0,8.47,z],e:[1.1,1.15,1.2]}),n);
   const T=canvas(1024,392),x=T.cv.getContext('2d');x.fillStyle='#0f6551';x.fillRect(0,0,1024,392);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font=`700 118px ${FT}`;x.fillText('爐前目檢',512,112);x.fillStyle='#f6d873';x.font=`700 62px ${FT}`;x.fillText('缺件　偏移　側立　極性',512,226);x.fillStyle='#fff';x.font=`400 46px ${FT}`;x.fillText('發現不良先攔下，不進爐',512,322);add(node(mesh(plane(s.w-1.7,2.6)),{tex:T,p:[0,4.4,-1.71]}),n)}
  if(id==='cool'){M.fan=[-1.4,1.4].map(x=>{k.push(B(2.3,.5,2.3,DK,[x,3.6,ZC],.4,.3),B(.18,3,.18,MT,[x,2.2,-1.75],.25,.9),node(mesh(torus(.95,.06,32),MT,.3,.9),{p:[x,3.32,ZC]}));return add(bake(grp([0,1,2,3,4].map(a=>node(mesh(box(.85,.04,.34,.01),'#cfd5d9',.35,.3),{p:[Math.cos(a*PI*.4)*.45,0,-Math.sin(a*PI*.4)*.45],r:[.25,a*PI*.4,0]})))),n)});M.fan.forEach((f,i)=>f.p=[i?1.4:-1.4,3.28,ZC])}
- add(bake(grp(k)),n);const t=add(brand(W?'SWT-100A':'SBC-100A',1.5,.34,'#dfe3e6'),n);t.p=[-h+1.05,.5,1.412]}
+ add(bake(grp(k)),n);const pw=W?5:id==='cool'?4.6:3.6;
+ if(!W) add(B(pw,.28,.12,AL,[0,.09,1.34],.36,.5),n);
+ nameplate(id,0,W?-.73:-.56,W?1.69:1.42,pw,W?1.36:1.18,n)}
 
 /* ---- 迴焊爐：8 個加熱區＋2 個冷卻區 ---- */
 const ZN=[150,165,175,185,200,225,250,245,0,0],PF=[[0,25],[.2,150],[.5,190],[.62,217],[.74,245],[.83,217],[1,60]];
@@ -207,6 +229,16 @@ const temp=f=>{f=clamp(f);for(let i=1;i<PF.length;i++)if(f<=PF[i][0]){const[a,b]
  const T=canvas(4096,120),x=T.cv.getContext('2d'),Q=409.6;ZN.forEach((t,k)=>{x.fillStyle=t?`hsl(${mix(38,4,clamp((t-150)/95))} 78% ${mix(44,38,clamp((t-150)/95))}%)`:'#1d5f9e';x.fillRect(k*Q,0,Q-8,120);x.fillStyle='#fff';x.font=`700 88px ${FT}`;x.textAlign='center';x.textBaseline='middle';x.fillText(t?`${t}℃`:'冷卻',k*Q+Q/2,64)});
  const strip=add(node(mesh(plane(OV,1.25)),{tex:T,p:[0,yt+.02,4.32],r:[-PI/2,0,0]}),n);
  M.oven={hood(v){lid.r=[-.95*v,0,0];strip.v=v>.05}}}
+
+nameplate('print',by.print.x,-3.38,5.14,6.1,1.98);
+nameplate('spi',by.spi.x-.24,-3.75,4.16,6,1.94);
+nameplate('aoi',by.aoi.x,-3.95,5.14,6.25,1.9);
+nameplate('oven',by.oven.x+.8,-1.45,5.01,7.7,2.34);
+for(const id of ['m1','m2']){
+ const x=by[id].x;
+ for(const k of [-1,1])add(B(.15,.85,.32,MT,[x+k*1.85,-2.95,8.18],.3,.7));
+ nameplate(id,x,-3.38,8.35,5.9,1.63);
+}
 
 /* ---- Q 版作業員：腳底 y=0、面向 +z、全高約 12.4（大頭短身，不照真人比例）---- */
 const SKIN='#f0c09a',ell=(c,p,q,r=.6,o={})=>node(mesh(sph(o.seg||22,o.n||12),c,r),{p,s:q,r:o.r||[0,0,0]});
@@ -348,6 +380,6 @@ function draw(t,want,view,dt,snap){
  const V=cam.v,el=clamp(V[4]+cam.el,.06,1.45),dd=V[5]*cam.z,tg=[V[0]+cam.px,V[1],V[2]+cam.pz],near=dd<60;cen[0]=near?tg[0]:0;cen[2]=near?0:-2;g.radius(near?Math.max(17,dd*.62):76);
  cam.now={az:V[3]+cam.az,d:dd};const eye=eyeAt(tg,V[3]+cam.az,el,dd);
  /* 近看板子時，擋在鏡頭和目標之間的作業員先不畫 */
- for(const m of Object.values(men)){const[mx,mz]=m.p,dx=tg[0]-eye[0],dz=tg[2]-eye[2],k=clamp(((mx-eye[0])*dx+(mz-eye[2])*dz)/(dx*dx+dz*dz||1),0,.8);m.c.n.v=v.man||dd>22||Math.hypot(eye[0]+dx*k-mx,eye[2]+dz*k-mz)>4}
+ for(const m of Object.values(men)){const[mx,mz]=m.p,dx=tg[0]-eye[0],dz=tg[2]-eye[2],k=clamp(((mx-eye[0])*dx+(mz-eye[2])*dz)/(dx*dx+dz*dz||1),0,.8);m.c.n.v=v.man||(!v.mount&&dd>22)||Math.hypot(eye[0]+dx*k-mx,eye[2]+dz*k-mz)>(v.mount?7:4)}
  g.render(root,{eye,tgt:tg,fov:.6});return live}
 return{amr,men,ST,by,A,D,TK,segs,posAt,phase,count,temp,draw,cam,proj:g.proj,OV}}
