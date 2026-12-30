@@ -382,4 +382,4 @@ function draw(t,want,view,dt,snap){
  /* 近看板子時，擋在鏡頭和目標之間的作業員先不畫 */
  for(const m of Object.values(men)){const[mx,mz]=m.p,dx=tg[0]-eye[0],dz=tg[2]-eye[2],k=clamp(((mx-eye[0])*dx+(mz-eye[2])*dz)/(dx*dx+dz*dz||1),0,.8);m.c.n.v=v.man||(!v.mount&&dd>22)||Math.hypot(eye[0]+dx*k-mx,eye[2]+dz*k-mz)>(v.mount?7:4)}
  g.render(root,{eye,tgt:tg,fov:.6});return live}
-return{amr,men,ST,by,A,D,TK,segs,posAt,phase,count,temp,draw,cam,proj:g.proj,OV}}
+return{plateText,amr,men,ST,by,A,D,TK,segs,posAt,phase,count,temp,draw,cam,proj:g.proj,OV}}

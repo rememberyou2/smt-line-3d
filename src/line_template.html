@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SMT 產線 3D</title>
-<meta name="claude:search" content="可以轉動、縮放的 SMT 產線 3D 動畫：SLD-880A 送板機、YRP10 印刷機、YSi-SP 錫膏檢查、兩台 YRM20 貼片機、爐前目檢、TAMURA TNV 迴焊爐、YRi-V 外觀檢查、SUD-880C 收板機。電路板沿產線流動，點任一站可以靠近並打開上蓋看內部動作，也能跟著一片板子走完全程。點黃色標籤可跟看 Kachaka Pro AMR 搬運料盤。兩個 Q 版作業員（目檢員、物料員）在線上工作。機身附站號、名稱與型號銘牌。機台上方常駐站號和名稱，點標籤顯示型號，再點一次近看，跟板模式能拖曳進度。深色 3D 場景。Interactive 3D SMT assembly line.">
+<meta name="claude:search" content="可以轉動、縮放的 SMT 產線 3D 動畫：SLD-880A 送板機、YRP10 印刷機、YSi-SP 錫膏檢查、兩台 YRM20 貼片機、爐前目檢、TAMURA TNV 迴焊爐、YRi-V 外觀檢查、SUD-880C 收板機。電路板沿產線流動，點任一站可以靠近並打開上蓋看內部動作，也能跟著一片板子走完全程。點黃色標籤可跟看 Kachaka Pro AMR 搬運料盤。兩個 Q 版作業員（目檢員、物料員）在線上工作。機身附站號、名稱與型號銘牌。機台上方常駐站號、名稱和型號，點標籤顯示型號，再點一次近看，跟板模式能拖曳進度。深色 3D 場景。Interactive 3D SMT assembly line.">
 <style>
 :root{color-scheme:dark;--ink:#f1f3f4;--mut:#b3bdc4;--line:#3d454b;--pan:#14181c;--blue:#4da3ff}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -46,8 +46,8 @@ h1{font-size:21px;letter-spacing:1px}.by b{font-size:16px}.by time{font-size:12p
 #opt button{background:#10202bee}
 #info{background:#101c25f7;border:1px solid #40535e;border-radius:12px}
 #info h2{font-size:21px}
-#tags button{font:700 12px monospace;min-height:26px;padding:3px 7px;color:#80f6df;border:1px solid #60d4c4;border-radius:7px;background:#0e2029ef}
-#tags button:after{content:"";position:absolute;left:50%;top:100%;height:var(--stem);transform-origin:top;transform:rotate(var(--tilt));pointer-events:none;border-left:1px solid #7de6d5}
+#tags button{font:700 12px monospace;min-height:26px;padding:3px 7px;color:#80f6df;border:1px solid #60d4c4;border-radius:7px;background:#0e2029}
+#tags i{position:absolute;left:0;top:0;transform-origin:top;pointer-events:none;border-left:1px solid #7de6d5}
 nav{background:#101b24;display:grid;grid-template-columns:repeat(12,1fr)}
 nav button{font-size:14px;text-align:center;min-height:80px;padding:5px 1px 10px}
 nav button:before{content:attr(data-no);display:block;font:600 12px monospace;color:var(--blue);margin-bottom:4px}
@@ -76,7 +76,9 @@ nav button{min-height:66px;font-size:13px}#info{max-height:36%;padding:10px 15px
 #amr{border-color:#ffda65;color:#ffda65}
 #hint{bottom:auto;top:10px;left:260px}
 @media(max-width:950px){#hint{display:none}}
-#tags button{height:27px;padding:2px 6px}
+#tags button{height:42px;padding:2px 6px}
+#tags button small{display:block;font:600 12px/16px Arial,sans-serif;color:#99e5da;letter-spacing:.25px}
+#tags button[aria-expanded=true] small{color:inherit}
 #tags button span{margin-left:5px;font:600 13px/1.2 "Microsoft JhengHei",sans-serif;color:#fff}
 #tags button[aria-expanded=true] span{color:inherit}
 @media(max-width:760px){#tags button{padding:2px 4px;font-size:11px}#tags button span{font-size:12px;margin-left:3px}}
@@ -85,7 +87,7 @@ nav button{min-height:66px;font-size:13px}#info{max-height:36%;padding:10px 15px
 <div id="stage"><canvas id="c" tabindex="0" role="img" aria-label="SMT 產線立體動畫，可拖曳轉動、滾輪縮放、方向鍵轉動"></canvas><div id="tags"></div><div id="machineTip" role="status" hidden><b id="tipTitle"></b><small id="tipHint"></small></div>
 <div id="opt"><button id="home">復位</button><button id="label">隱藏標籤</button><button id="plus" aria-label="放大">＋</button><button id="minus" aria-label="縮小">－</button></div>
 <section id="info" hidden aria-live="off"><button id="x" aria-label="關閉說明">✕</button><h2 id="nm"></h2><p id="now"></p><p id="wt"></p><svg id="pf" role="img" aria-label="迴焊溫度曲線" hidden></svg><h3>現場要看什麼</h3><ul id="ck"></ul><div id="sb" hidden><h3 id="sh"></h3><dl id="sp"></dl></div><p id="lk" hidden style="margin:10px 0 0"></p><small id="nt"></small></section>
-<button id="carPin" hidden aria-label="跟看 Kachaka 無人車">AMR 無人車</button><button id="amr" aria-pressed="false">跟看 AMR</button><output id="amrStatus" hidden></output><p id="hint">點標籤看型號，再點一次近看　·　拖曳旋轉　·　滾輪縮放　·　右鍵平移</p></div>
+<button id="carPin" hidden aria-label="跟看 Kachaka 無人車">AMR 無人車</button><button id="amr" aria-pressed="false">跟看 AMR</button><output id="amrStatus" hidden></output><p id="hint">點標籤固定資訊，再點一次近看　·　拖曳旋轉　·　滾輪縮放　·　右鍵平移</p></div>
 <div id="timeline" hidden><span id="board"></span><input type="range" id="seek" step="0.01" aria-label="電路板製程進度"><output id="pct"></output></div><div id="tools"><button id="play">暫停</button><button id="spd">速度 1×</button><button id="all" aria-pressed="true">全線</button><button id="fol" aria-pressed="false">跟著板子走</button><button id="man" aria-pressed="false">看作業員</button><button id="hood">打開上蓋</button></div><nav id="nav" aria-label="各站"></nav>
 <script>
 __E3__
@@ -123,9 +125,17 @@ let t=168,run=!matchMedia('(prefers-reduced-motion:reduce)').matches,sp=1,mode='
 const short=['送板','錫膏印刷','接駁 A','SPI','貼片 1','接駁 B','貼片 2','爐前目檢','迴焊','冷卻','AOI','收板'];
 const num=k=>String(k+1).padStart(2,'0');
 $('nav').innerHTML=ids.map((i,k)=>`<button id="n-${i}" data-i="${i}" data-no="${num(k)}" title="${I[i][0]}">${short[k]}<small></small><i></i></button>`).join('');
-const stationNames=['送板機','錫膏印刷機','接駁台 A','錫膏檢查機','貼片機 1','接駁台 B','貼片機 2','爐前目檢','迴焊爐','冷卻接駁','外觀檢查機','收板機'];
-$('tags').innerHTML=ids.map((i,k)=>`<button data-i="${i}" aria-label="${num(k)} ${I[i][0]}" aria-controls="machineTip" aria-expanded="false">${num(k)}<span>${stationNames[k]}</span></button>`).join('');
+const tagHeight=42;
+$('tags').innerHTML=ids.map((i,k)=>{
+ const [name,caption]=L.plateText[i];
+ const model=caption.split('  /  ')[0].replace('TAMURA  ','');
+ return `<button data-i="${i}" aria-label="${num(k)} ${name} ${model}" aria-controls="machineTip" aria-expanded="false">${num(k)}<span>${name}</span><small>${model}</small></button>`;
+}).join('');
 const tags=[...$('tags').children],top=i=>i==='oven'?7:i==='insp'?10:/load/.test(i)?9.6:i==='aoi'?9.2:8.4;
+for(const tag of tags){
+ tag.stem=document.createElement('i');
+ $('tags').prepend(tag.stem);
+}
 let labels=true;
 $('home').onclick=()=>{reset();snap=true};
 $('plus').onclick=()=>zoom(.8);
@@ -185,7 +195,7 @@ function placeTip(){
  const {x,y,w}=activeTag.anchor||{};
  if(x===undefined)return;
  const tw=tip.offsetWidth,th=tip.offsetHeight,W=cv.clientWidth,H=cv.clientHeight;
- const positions=[[x+(w-tw)/2,y-th-8],[x-tw-9,y-th/2+13],[x+w+9,y-th/2+13],[x+(w-tw)/2,y+34]];
+ const positions=[[x+(w-tw)/2,y-th-8],[x-tw-9,y-th/2+tagHeight/2],[x+w+9,y-th/2+tagHeight/2],[x+(w-tw)/2,y+tagHeight+7]];
  let best=Infinity;
  for(let [l,t] of positions){
   l=clamp(l,8,W-tw-8);t=clamp(t,6,H-th-6);
@@ -193,7 +203,7 @@ function placeTip(){
   for(const b of tags){
    if(!b.anchor||b.style.visibility==='hidden')continue;
    const a=b.anchor;
-   if(a.x<l+tw+2&&a.x+a.w>l-2&&a.y<t+th+2&&a.y+26>t-2)cost+=b===activeTag?100:1;
+   if(a.x<l+tw+2&&a.x+a.w>l-2&&a.y<t+th+2&&a.y+tagHeight>t-2)cost+=b===activeTag?100:1;
   }
   if(cost<best){best=cost;tip.style.transform='translate('+Math.round(l)+'px,'+Math.round(t)+'px)'}
   if(!cost)break;
@@ -272,32 +282,32 @@ function frame(n){requestAnimationFrame(frame);const dt=Math.min(100,n-last);las
   const items=tags.map(e=>({e,w:e.offsetWidth,p:L.proj([by[e.dataset.i].x,top(e.dataset.i),0])}));
   items.sort((a,b)=>(b.p?.[1]||0)-(a.p?.[1]||0));
   for(const {e,w,p} of items){
-   if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H+30){e.style.visibility='hidden';continue}
+   if(!p||p[0]<0||p[0]>W||p[1]<0||p[1]>H+30){e.stem.hidden=true;e.style.visibility='hidden';continue}
    const [px,py]=p;
    let best=Infinity,x,y;
    for(let row=0;row<7;row++){
-    const t=Math.min(H-31,py-36)-row*32;
+    const t=Math.min(H-tagHeight-4,py-tagHeight-9)-row*(tagHeight+5);
     if(t<4)break;
     for(const dx of [0,-16,16,-32,32,-48,48,-64,64,-80,80,-96,96,-112,112,-128,128,-144,144,-160,160]){
      const l=clamp(px-w/2+dx,4,W-w-4);
      if(t<55&&(l<215||(W>950&&l<745)))continue;
-     const score=Math.abs(l+w/2-px+(W<540?48:0))*1.45+row*32;
-     if(score>=best||placed.some(q=>l<q.x+q.w+4&&l+w+4>q.x&&Math.abs(t-q.y)<31))continue;
+     const score=Math.abs(l+w/2-px+(W<540?48:0))*1.45+row*(tagHeight+5);
+     if(score>=best||placed.some(q=>l<q.x+q.w+4&&l+w+4>q.x&&Math.abs(t-q.y)<tagHeight+4))continue;
      x=l;y=t;best=score;
     }
    }
    if(x===undefined){
-    for(let t=6;t<H-29&&x===undefined;t+=8){
+    for(let t=6;t<H-tagHeight-2&&x===undefined;t+=8){
      for(let l=W-w-5;l>=4;l-=10){
       if(t<55&&(l<215||(W>950&&l<745)))continue;
-      if(!placed.some(q=>l<q.x+q.w+4&&l+w+4>q.x&&Math.abs(t-q.y)<31)){x=l;y=t;break}
+      if(!placed.some(q=>l<q.x+q.w+4&&l+w+4>q.x&&Math.abs(t-q.y)<tagHeight+4)){x=l;y=t;break}
      }
     }
    }
-   if(x===undefined){e.style.visibility='hidden';continue}
-   const dx=px-x-w/2,dy=py-y-27;
-   e.style.setProperty('--stem',Math.hypot(dx,dy)+'px');
-   e.style.setProperty('--tilt',-Math.atan2(dx,dy)+'rad');
+   if(x===undefined){e.stem.hidden=true;e.style.visibility='hidden';continue}
+   const dx=px-x-w/2,dy=py-y-tagHeight;
+   e.stem.hidden=false;e.stem.style.height=Math.hypot(dx,dy)+'px';
+   e.stem.style.transform='translate('+(x+w/2)+'px,'+(y+tagHeight)+'px) rotate('+(-Math.atan2(dx,dy))+'rad)';
    e.anchor={x,y,w};placed.push(e.anchor);e.style.visibility='visible';
    e.style.transform='translate('+x+'px,'+y+'px)';
   }
