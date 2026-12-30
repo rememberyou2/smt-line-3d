@@ -252,6 +252,78 @@ const mixA=(p,q,k)=>p.map((r,i)=>r.map((v,j)=>mix(v,q[i][j],k))),REST=[[0,.2,-.2
   if(q.a==='wave'){const g=sm(s/.5)*(1-sm((s-(q.t1-q.t0)+.6)/.5));a=mixA(REST,[[-.1,.25,-.2],[-2.75,.45+Math.sin(t*8)*.22,-.25]],g);h=[-.05*g,0,Math.sin(t*4)*.08*g]}
   rl.v=has;rl.p=[0,mix(4.5,5.9,out),mix(2.35,3.2,out)];c.pose({a,h,w,lean})}}}
 
+/* Kachaka Pro 示意。車頭朝 +z，料架沿外側走道運送料盤。 */
+const amr=(()=>{
+ const lane=19.5,stops=[by.print.x,by.m1.x,by.m2.x],labels=['備料區','YRM20 第一台','YRM20 第二台'];
+ const robot=add(grp([])),white='#f0f3f2',black='#18242c',aqua='#18bcaa';
+ const boxAt=(w,h,d,c,x,y,z,b=.04)=>B(w,h,d,c,[x,y,z],.42,0,{b});
+ const body=[boxAt(2.12,.86,3.42,white,0,.58,0,.28),boxAt(2,.26,3.25,black,0,.2,0,.1),
+ boxAt(1.88,.42,.28,black,0,.57,1.61,.12),boxAt(1.54,.085,.12,aqua,0,.89,1.6),
+ C(.41,.41,.08,black,[0,1,.55],.4),C(.17,.17,.06,aqua,[0,1.01,-1],.4)];
+ for(const k of [-1,1]){
+ body.push(C(.105,.105,.045,'#4589ad',[k*.47,.58,1.75],.16,.6,{r:[PI/2,0,0]}),
+ C(.28,.28,.14,black,[k*.87,.28,-.2],.6,0,{r:[0,0,-k*PI/2]}));
+ }
+ const light=add(boxAt(.82,.06,.055,aqua,0,.58,1.76),robot);
+ for(const y of [1.36,4.58]){
+ body.push(boxAt(3.7,.22,5.3,white,0,y,0,.09),boxAt(3.44,.05,5,black,0,y+.12,0,.02));
+ for(const k of [-1,1])body.push(boxAt(.1,.35,5.15,white,k*1.78,y+.19,0),boxAt(3.55,.35,.1,white,0,y+.19,k*2.56));
+ }
+ for(const k of [-1,1]){
+ for(const j of [-1,1]){
+ const x=k*1.59,z=j*2.37;
+ body.push(C(.105,.105,3.23,MT,[x,1.44,z],.32,.6),C(.115,.115,.68,MT,[x,.62,z],.32,.65),
+ C(.34,.34,.22,black,[x-.11,.34,z],.54,0,{r:[0,0,-PI/2]}),
+ C(.15,.15,.24,MT,[x-.12,.34,z],.4,.5,{r:[0,0,-PI/2]}));
+ }
+ body.push(boxAt(.15,.82,4.9,black,k*1.72,4.28,0));
+ const badge=add(sign('Kachaka  /  AMR 01',4.72,.72,black,'#85f9e2'),robot);
+ badge.p=[k*1.802,4.28,0];badge.r=[0,k*PI/2,0];
+ }
+ body.push(boxAt(3.12,.82,4.5,'#167c89',0,1.96,0,.1),boxAt(3.24,.13,4.62,aqua,0,2.39,0));
+ add(bake(grp(body)),robot);
+ const loads=[-1,1].map(k=>{
+ const reels=[boxAt(3.12,.42,2.16,'#205686',0,4.99,k*1.15)];
+ for(let i=-2;i<=2;i++){
+ const axis={r:[0,0,-PI/2]},x=i*.56,z=k*1.15;
+ reels.push(C(.78,.78,.36,'#d5b47c',[x-.18,5.92,z],.6,0,axis));
+ for(const side of [-1,1])reels.push(C(.94,.94,.06,i%2?white:'#3473ac',[x+side*.21-.03,5.92,z],.4,0,axis));
+ reels.push(C(.2,.2,.52,black,[x-.26,5.92,z],.4,0,axis));
+ }
+ return add(bake(grp(reels)),robot);
+ });
+ const start=stops[0],end=stops[2];
+ for(const side of [-1,1])add(boxAt(end-start+9,.025,.09,'#69caca',(start+end)/2,GD+.02,lane+side*3.6));
+ stops.forEach((x,i)=>{
+ const label=add(sign(['AMR  備料區','AMR  01','AMR  02'][i],6,1.35,'#143f48','#a6fff3'));
+ label.p=[x,GD+.04,lane+4.5];label.r=[-PI/2,0,0];
+ for(const k of [-1,1])add(boxAt(.13,.04,6.5,aqua,x+k*3.3,GD+.03,lane));
+ });
+ const phases=[];let total=0;
+ function segment(dt,from,to,yaw,turn,msg,cargo){
+ phases.push({start:total,end:total+dt,from,to,yaw,turn,msg,cargo});total+=dt;
+ }
+ const right=PI/2,left=3*PI/2;
+ segment(5,0,0,right,0,'備料區 · 裝載料盤',0);
+ segment(10,0,1,right,0,'前往 YRM20 第一台',2);
+ segment(5,1,1,right,0,'第一台 · 交付料盤',2);
+ segment(7,1,2,right,0,'前往 YRM20 第二台',1);
+ segment(5,2,2,right,0,'第二台 · 交付料盤',1);
+ segment(3,2,2,right,PI,'空車掉頭',0);
+ segment(15,2,0,left,0,'返回備料區',0);
+ segment(3,0,0,left,PI,'對準備料區',0);
+ return {lane,x:start,say:'',step(t){
+ const u=mod(t,total),q=phases.find(a=>u<a.end),f=(u-q.start)/(q.end-q.start);
+ this.x=mix(stops[q.from],stops[q.to],sm(f));this.say=q.msg;
+ robot.p=[this.x,GD,lane];robot.r=[0,q.yaw+q.turn*sm(f),0];
+ let count=q.cargo;
+ if(q.start===0)count=Number(f>.28)+Number(f>.7);
+ else if(!q.turn&&q.from===q.to&&f>.58)count--;
+ loads.forEach((item,i)=>item.v=i<count);
+ light.e=q.from===q.to?[1,.38,.04]:[.02,1,.7];
+ }};
+})();
+
 /* ---- 廠房地面 ---- */
 {const L=ST.len,k=[B(520,.1,300,'#39434b',[0,GD-.05,-40],.62)];for(const z of[13,-17])k.push(B(L+14,.02,.35,'#e3b71f',[0,GD+.01,z],.7,0,{b:0}));for(const x of[-1,1])k.push(B(.35,.02,30.35,'#e3b71f',[x*(L/2+7),GD+.01,-2],.7,0,{b:0}));
  for(let x=-L/2;x<L/2;x+=9)k.push(B(1.6,.02,.3,'#c9d0d6',[x,GD+.01,17],.7,0,{b:0}),B(.7,.02,.7,'#c9d0d6',[x+1.1,GD+.01,17],.7,0,{b:0,r:[0,PI/4,0]}));add(bake(grp(k)))}
@@ -264,7 +336,7 @@ function draw(t,want,view,dt,snap){
  for(const i of cap){const w=want(i)?1:0;hoods[i]=snap?w:hoods[i]+(w-hoods[i])*(1-Math.exp(-dt/320));if(Math.abs(w-hoods[i])<.002)hoods[i]=w;if(M[i]?.hood)M[i].hood(hoods[i])}
  mounter('m1',y1,t,hoods.m1);mounter('m2',y2,t,hoods.m2);
  const pr=phase('print',t),lift=M.print.step(pr,pr.s<D.print);for(const i of['spi','aoi']){const q=phase(i,t);M[i].step(q,q.s<D[i])}
- M.fan.forEach((f,i)=>f.r=[0,t*9+i,0]);men.w1.step(t);men.w2.step(t);
+ M.fan.forEach((f,i)=>f.r=[0,t*9+i,0]);men.w1.step(t);men.w2.step(t);amr.step(t);
  /* 送板 */
  {const q=phase('load',t),j=mod(q.n,NS),k=sm(q.s/(j?1.4:3.4));M.load.set(j?j-1+k:(1-k)*(NS-1));M.load.bs.forEach((b,i)=>b.v=q.s<D.load?i>=j:i>j);const lx=by.load.x,mx=M.load.mx,bx=posAt(q.s).x,go=q.s>=D.load-.6;let tip=mx-1.75;if(q.s>=D.load)tip=Math.min(bx-lx-1.68,mx+1.75);else if(go)tip=mix(mx-2.3,mx-1.75,(q.s-D.load+.6)/.6);else tip=mx-2.3;if(q.s>D.load+1)tip=mix(mx+1.75,mx-2.3,sm((q.s-D.load-1)/1.1));M.load.rod.p=[tip,Y0,ZC]}
  /* 收板 */
@@ -278,4 +350,4 @@ function draw(t,want,view,dt,snap){
  /* 近看板子時，擋在鏡頭和目標之間的作業員先不畫 */
  for(const m of Object.values(men)){const[mx,mz]=m.p,dx=tg[0]-eye[0],dz=tg[2]-eye[2],k=clamp(((mx-eye[0])*dx+(mz-eye[2])*dz)/(dx*dx+dz*dz||1),0,.8);m.c.n.v=v.man||dd>22||Math.hypot(eye[0]+dx*k-mx,eye[2]+dz*k-mz)>4}
  g.render(root,{eye,tgt:tg,fov:.6});return live}
-return{men,ST,by,A,D,TK,segs,posAt,phase,count,temp,draw,cam,proj:g.proj,OV}}
+return{amr,men,ST,by,A,D,TK,segs,posAt,phase,count,temp,draw,cam,proj:g.proj,OV}}
